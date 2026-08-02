@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Absen Wajah</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="card">
+        <h1>📷 Absensi Wajah</h1>
+        <p class="subtitle">Posisikan wajah di depan kamera, lalu pilih jenis absen</p>
+
+        <video id="video" autoplay playsinline></video>
+        <canvas id="canvas" style="display:none;"></canvas>
+
+        <div class="btn-row">
+            <button class="btn" onclick="lakukanAbsen('Masuk')">Absen Masuk</button>
+            <button class="btn btn-secondary" onclick="lakukanAbsen('Pulang')">Absen Pulang</button>
+        </div>
+
+        <div id="hasil-box">
+            <div id="hasil-icon" style="font-size:36px;"></div>
+            <div class="nama" id="hasil-nama"></div>
+            <div class="jam" id="hasil-jam"></div>
+            <div id="hasil-pesan"></div>
+        </div>
+
+        <p style="text-align:center; margin-top:16px;">
+            <a href="{{ url_for('login') }}" style="color:#999; font-size:12px;">Login Admin</a>
+        </p>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/webcam.js') }}"></script>
+    <script>
+        const video = document.getElementById("video");
+        const canvas = document.getElementById("canvas");
+        let sedangProses = false;
+
+        startCamera(video);
+
+        async function lakukanAbsen(tipe) {
+            if (sedangProses) return;
+            sedangProses = true;
+
+            const hasilBox = document.getElementById("hasil-box");
+            hasilBox.className = "";
+            hasilBox.style.display = "none";
+
+            const imageData = captureImage(video, canvas);
+
+            try {
+                const res = await fetch("/api/absen", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ image: imageData, tipe: tipe }),
+                });
+                const data = await res.json();
+
+                hasilBox.style.display = "block";
+
+                if (data.status === "success") {
+                    hasilBox.className = "success";
+                    document.getElementById("hasil-icon").textContent = "✅";
+                    document.getElementById("hasil-nama").textContent = data.nama;
+                    document.getElementById("hasil-jam").textContent = `${data.tanggal} - ${data.jam}`;
+                    document.getElementById("hasil-pesan").textContent = data.message;
+                } else {
+                    hasilBox.className = "error";
+                    document.getElementById("hasil-icon").textContent = "❌";
+                    document.getElementById("hasil-nama").textContent = "";
+                    document.getElementById("hasil-jam").textContent = "";
+                    document.getElementById("hasil-pesan").textContent = data.message;
+                }
+            } catch (err) {
+                hasilBox.style.display = "block";
+                hasilBox.className = "error";
+                document.getElementById("hasil-pesan").textContent = "Terjadi kesalahan koneksi.";
+            }
+
+            sedangProses = false;
+
+            // Sembunyikan hasil setelah 5 detik supaya kios siap untuk orang berikutnya
+            setTimeout(() => { hasilBox.style.display = "none"; }, 5000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="card">
+        <h1>🔐 Login Admin</h1>
+        <p class="subtitle">Masuk untuk mengelola data absensi</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ 'error' if category == 'error' else 'info' }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+            <label>Username</label>
+            <input type="text" name="username" required autofocus>
+
+            <label>Password</label>
+            <input type="password" name="password" required>
+
+            <button type="submit" class="btn" style="width:100%;">Login</button>
+        </form>
+
+        <p style="text-align:center; margin-top:16px;">
+            <a href="{{ url_for('absen') }}" style="color:#999; font-size:12px;">← Kembali ke halaman absen</a>
+        </p>
+    </div>
+</body>
+</html>
