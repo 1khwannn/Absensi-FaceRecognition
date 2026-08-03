@@ -13,12 +13,12 @@ def generate_excel_report(logs, start_date, end_date):
     ws = wb.active
     ws.title = "Rekap Absensi"
 
-    ws.merge_cells("A1:E1")
+    ws.merge_cells("A1:G1")
     ws["A1"] = f"Rekap Absensi ({start_date} s/d {end_date})"
     ws["A1"].font = Font(bold=True, size=14)
     ws["A1"].alignment = Alignment(horizontal="center")
 
-    headers = ["No", "Nama", "NIS/NIP", "Tanggal", "Jam", "Tipe"]
+    headers = ["No", "Nama", "NIS/NIP", "Kelas", "Jurusan", "Tanggal", "Jam", "Tipe"]
     header_row = 3
     for col, header in enumerate(headers, start=1):
         cell = ws.cell(row=header_row, column=col, value=header)
@@ -31,12 +31,14 @@ def generate_excel_report(logs, start_date, end_date):
         ws.cell(row=row, column=1, value=i)
         ws.cell(row=row, column=2, value=log.nama)
         ws.cell(row=row, column=3, value=log.nis_nip)
-        ws.cell(row=row, column=4, value=log.tanggal.strftime("%d-%m-%Y"))
-        ws.cell(row=row, column=5, value=log.jam.strftime("%H:%M:%S"))
-        ws.cell(row=row, column=6, value=log.tipe)
+        ws.cell(row=row, column=4, value=log.kelas)
+        ws.cell(row=row, column=5, value=log.jurusan)
+        ws.cell(row=row, column=6, value=log.tanggal.strftime("%d-%m-%Y"))
+        ws.cell(row=row, column=7, value=log.jam.strftime("%H:%M:%S"))
+        ws.cell(row=row, column=8, value=log.tipe)
 
     # Lebar kolom biar rapi
-    for col, width in zip("ABCDEF", [5, 25, 15, 15, 12, 10]):
+    for col, width in zip("ABCDEFGH", [5, 25, 15, 10, 12, 14, 12, 10]):
         ws.column_dimensions[col].width = width
 
     buffer = io.BytesIO()

@@ -1,100 +1,183 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Kelola Data Wajah</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
     <div class="card card-wide">
-        <div class="navbar">
-            <h1 style="margin:0;">🧑‍🤝‍🧑 Kelola Data Wajah</h1>
-            <div>
-                <a href="{{ url_for('dashboard') }}">Dashboard</a>
-                <a href="{{ url_for('logout') }}">Logout</a>
-            </div>
+      <div class="navbar">
+        <div>
+          <div class="eyebrow"><span class="dot"></span>Data Master</div>
+          <h1 style="margin-bottom: 0">Kelola Data Wajah</h1>
         </div>
+        <div class="navbar-links">
+          <a href="{{ url_for('dashboard') }}">Dashboard</a>
+          <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+      </div>
 
-        <div style="display:flex; gap:24px; flex-wrap:wrap;">
-            <div style="flex:1; min-width:280px;">
-                <h3>Daftarkan Wajah Baru</h3>
-                <video id="video" autoplay playsinline></video>
-                <canvas id="canvas" style="display:none;"></canvas>
+      <div style="display: flex; gap: 28px; flex-wrap: wrap">
+        <div style="flex: 1; min-width: 300px">
+          <div class="section-title">Daftarkan Wajah Baru</div>
 
-                <label>Nama</label>
-                <input type="text" id="nama" placeholder="Nama lengkap">
+          <div class="scanner-frame">
+            <video id="video" autoplay playsinline></video>
+            <div class="scanner-corner tl"></div>
+            <div class="scanner-corner tr"></div>
+            <div class="scanner-corner bl"></div>
+            <div class="scanner-corner br"></div>
+          </div>
+          <canvas id="canvas"></canvas>
 
+          <div style="margin-top: 16px">
+            <label>Nama Lengkap</label>
+            <input type="text" id="nama" placeholder="cth. Budi Santoso" />
+
+            <div class="field-row">
+              <div>
                 <label>NIS / NIP</label>
-                <input type="text" id="nis_nip" placeholder="Nomor induk">
-
-                <button class="btn" style="width:100%;" onclick="daftarkanWajah()">📸 Ambil Foto & Daftarkan</button>
-                <div id="pesan" style="margin-top:10px; font-size:14px;"></div>
+                <input type="text" id="nis_nip" placeholder="cth. 22.1.045" />
+              </div>
+              <div>
+                <label>Kelas</label>
+                <input type="text" id="kelas" placeholder="cth. XII" />
+              </div>
             </div>
 
-            <div style="flex:1; min-width:280px;">
-                <h3>Daftar Terdaftar ({{ people|length }})</h3>
-                <table>
-                    <thead><tr><th>Nama</th><th>NIS/NIP</th><th></th></tr></thead>
-                    <tbody>
-                        {% for p in people %}
-                        <tr>
-                            <td>{{ p.nama }}</td>
-                            <td>{{ p.nis_nip }}</td>
-                            <td><button class="btn btn-danger" style="padding:4px 10px; margin:0;" onclick="hapusWajah({{ p.id }}, '{{ p.nama }}')">Hapus</button></td>
-                        </tr>
-                        {% else %}
-                        <tr><td colspan="3" style="text-align:center; color:#999;">Belum ada data.</td></tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+            <label>Jurusan</label>
+            <select id="jurusan">
+              <option value="">-- Pilih Jurusan --</option>
+              {% for kode, info in jurusan_options.items() %}
+              <option value="{{ kode }}">{{ kode }} — {{ info.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <button class="btn" style="width: 100%" onclick="daftarkanWajah()">
+            Ambil Foto &amp; Daftarkan
+          </button>
+          <div id="pesan" style="margin-top: 10px; font-size: 13.5px"></div>
         </div>
+
+        <div style="flex: 1; min-width: 300px">
+          <div class="section-title">Terdaftar ({{ people|length }})</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Nama</th>
+                <th>Kelas</th>
+                <th>Jurusan</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in people %}
+              <tr>
+                <td>
+                  {{ p.nama }}<br /><span
+                    class="mono"
+                    style="font-size: 11.5px; color: var(--ink-muted)"
+                    >{{ p.nis_nip }}</span
+                  >
+                </td>
+                <td>{{ p.kelas }}</td>
+                <td>
+                  <span
+                    class="badge-jurusan"
+                    style="background:{{ jurusan_options.get(p.jurusan, {}).get('color', '#4F46E5') }}"
+                  >
+                    {{ p.jurusan }}
+                  </span>
+                </td>
+                <td>
+                  <button
+                    class="btn btn-danger"
+                    style="padding: 5px 10px; margin: 0; font-size: 12.5px"
+                    data-id="{{ p.id }}"
+                    data-name="{{ p.nama | e }}"
+                    onclick="hapusWajah(this)"
+                  >
+                    Hapus
+                  </button>
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td
+                  colspan="4"
+                  class="text-center"
+                  style="color: var(--ink-muted)"
+                >
+                  Belum ada data.
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
 
     <script src="{{ url_for('static', filename='js/webcam.js') }}"></script>
     <script>
-        const video = document.getElementById("video");
-        const canvas = document.getElementById("canvas");
-        startCamera(video);
+      const video = document.getElementById("video");
+      const canvas = document.getElementById("canvas");
+      startCamera(video);
 
-        async function daftarkanWajah() {
-            const nama = document.getElementById("nama").value.trim();
-            const nis_nip = document.getElementById("nis_nip").value.trim();
-            const pesanEl = document.getElementById("pesan");
+      async function daftarkanWajah() {
+        const nama = document.getElementById("nama").value.trim();
+        const nis_nip = document.getElementById("nis_nip").value.trim();
+        const kelas = document.getElementById("kelas").value.trim();
+        const jurusan = document.getElementById("jurusan").value;
+        const pesanEl = document.getElementById("pesan");
 
-            if (!nama || !nis_nip) {
-                pesanEl.textContent = "Nama dan NIS/NIP wajib diisi.";
-                pesanEl.style.color = "#c0392b";
-                return;
-            }
-
-            const imageData = captureImage(video, canvas);
-            pesanEl.textContent = "Memproses...";
-            pesanEl.style.color = "#555";
-
-            const res = await fetch("/api/daftar-wajah", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ nama, nis_nip, image: imageData }),
-            });
-            const data = await res.json();
-
-            pesanEl.textContent = data.message;
-            pesanEl.style.color = data.status === "success" ? "#27ae60" : "#c0392b";
-
-            if (data.status === "success") {
-                setTimeout(() => location.reload(), 1200);
-            }
+        if (!nama || !nis_nip || !kelas || !jurusan) {
+          pesanEl.textContent =
+            "Nama, NIS/NIP, kelas, dan jurusan wajib diisi.";
+          pesanEl.style.color = "#C0272D";
+          return;
         }
 
-        async function hapusWajah(id, nama) {
-            if (!confirm(`Hapus data wajah ${nama}?`)) return;
-            const res = await fetch(`/api/hapus-wajah/${id}`, { method: "POST" });
-            const data = await res.json();
-            alert(data.message);
-            location.reload();
+        const imageData = captureImage(video, canvas);
+        pesanEl.textContent = "Memproses...";
+        pesanEl.style.color = "var(--ink-muted)";
+
+        const res = await fetch("/api/daftar-wajah", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            nama,
+            nis_nip,
+            kelas,
+            jurusan,
+            image: imageData,
+          }),
+        });
+        const data = await res.json();
+
+        pesanEl.textContent = data.message;
+        pesanEl.style.color = data.status === "success" ? "#0F7A3D" : "#C0272D";
+
+        if (data.status === "success") {
+          setTimeout(() => location.reload(), 1200);
         }
+      }
+
+      async function hapusWajah(button) {
+        const id = button.dataset.id;
+        const nama = button.dataset.name;
+        if (!confirm(`Hapus data wajah ${nama}?`)) return;
+        const res = await fetch(`/api/hapus-wajah/${id}`, { method: "POST" });
+        const data = await res.json();
+        alert(data.message);
+        location.reload();
+      }
     </script>
-</body>
+  </body>
 </html>

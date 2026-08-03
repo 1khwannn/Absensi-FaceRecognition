@@ -31,6 +31,8 @@ class Person(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     nama = db.Column(db.String(120), nullable=False)
     nis_nip = db.Column(db.String(50), unique=True, nullable=False)
+    kelas = db.Column(db.String(30), nullable=False, default="")
+    jurusan = db.Column(db.String(80), nullable=False, default="")
     # encoding wajah (128 angka) disimpan sebagai teks JSON
     face_encoding = db.Column(db.Text, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
@@ -52,6 +54,8 @@ class AttendanceLog(db.Model):
     person_id = db.Column(db.Integer, db.ForeignKey("person.id"), nullable=False)
     nama = db.Column(db.String(120), nullable=False)
     nis_nip = db.Column(db.String(50), nullable=False)
+    kelas = db.Column(db.String(30), nullable=False, default="")
+    jurusan = db.Column(db.String(80), nullable=False, default="")
     tanggal = db.Column(db.Date, nullable=False, default=datetime.utcnow)
     jam = db.Column(db.Time, nullable=False, default=datetime.utcnow)
     tipe = db.Column(db.String(20), nullable=False)  # "Masuk" atau "Pulang"

@@ -36,14 +36,14 @@ def get_sheet(credentials_file, sheet_name):
     try:
         worksheet = spreadsheet.worksheet("Absensi")
     except gspread.WorksheetNotFound:
-        worksheet = spreadsheet.add_worksheet(title="Absensi", rows=1000, cols=6)
-        worksheet.append_row(["Nama", "NIS/NIP", "Tanggal", "Jam", "Tipe"])
+        worksheet = spreadsheet.add_worksheet(title="Absensi", rows=1000, cols=8)
+        worksheet.append_row(["Nama", "NIS/NIP", "Kelas", "Jurusan", "Tanggal", "Jam", "Tipe"])
 
     _sheet = worksheet
     return _sheet
 
 
-def append_attendance(credentials_file, sheet_name, nama, nis_nip, tanggal, jam, tipe):
+def append_attendance(credentials_file, sheet_name, nama, nis_nip, kelas, jurusan, tanggal, jam, tipe):
     """Tambahkan satu baris absensi ke Google Sheets. Raise error kalau gagal (ditangani caller)."""
     worksheet = get_sheet(credentials_file, sheet_name)
-    worksheet.append_row([nama, nis_nip, tanggal, jam, tipe])
+    worksheet.append_row([nama, nis_nip, kelas, jurusan, tanggal, jam, tipe])

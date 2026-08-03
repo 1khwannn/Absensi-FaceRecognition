@@ -3,7 +3,7 @@ from datetime import datetime, date
 from flask import Flask, render_template, request, jsonify, redirect, url_for, flash, send_file
 from flask_login import login_user, logout_user, login_required, current_user
 
-from config import Config
+from config import Config, JURUSAN_OPTIONS
 from extensions import db, login_manager
 from models import Admin, Person, AttendanceLog
 from utils.face_utils import base64_to_image_array, get_face_encoding, find_best_match
@@ -51,7 +51,7 @@ def register_routes(app):
 
     @app.route("/absen")
     def absen():
-        return render_template("absen.html")
+        return render_template("absen.html", jurusan_options=JURUSAN_OPTIONS)
 
     @app.route("/api/absen", methods=["POST"])
     def api_absen():
@@ -95,6 +95,8 @@ def register_routes(app):
             person_id=person.id,
             nama=person.nama,
             nis_nip=person.nis_nip,
+            kelas=person.kelas,
+            jurusan=person.jurusan,
             tanggal=now.date(),
             jam=now.time(),
             tipe=tipe,
@@ -109,6 +111,8 @@ def register_routes(app):
                 app.config["GOOGLE_SHEET_NAME"],
                 person.nama,
                 person.nis_nip,
+                person.kelas,
+                person.jurusan,
                 now.strftime("%d-%m-%Y"),
                 now.strftime("%H:%M:%S"),
                 tipe,
@@ -123,6 +127,9 @@ def register_routes(app):
             "message": f"Absen {tipe} berhasil!",
             "nama": person.nama,
             "nis_nip": person.nis_nip,
+            "kelas": person.kelas,
+            "jurusan": person.jurusan,
+            "jurusan_color": JURUSAN_OPTIONS.get(person.jurusan, {}).get("color", "#4F46E5"),
             "jam": now.strftime("%H:%M:%S"),
             "tanggal": now.strftime("%d-%m-%Y"),
         })
@@ -163,6 +170,7 @@ def register_routes(app):
             logs=logs_hari_ini,
             total_terdaftar=total_terdaftar,
             today=today.strftime("%d-%m-%Y"),
+            jurusan_options=JURUSAN_OPTIONS,
         )
 
     @app.route("/download-report")
@@ -196,7 +204,7 @@ def register_routes(app):
     @login_required
     def daftar_wajah():
         people = Person.query.order_by(Person.nama).all()
-        return render_template("daftar_wajah.html", people=people)
+        return render_template("daftar_wajah.html", people=people, jurusan_options=JURUSAN_OPTIONS)
 
     @app.route("/api/daftar-wajah", methods=["POST"])
     @login_required
@@ -204,10 +212,15 @@ def register_routes(app):
         data = request.get_json()
         nama = data.get("nama", "").strip()
         nis_nip = data.get("nis_nip", "").strip()
+        kelas = data.get("kelas", "").strip()
+        jurusan = data.get("jurusan", "").strip().upper()
         image_b64 = data.get("image")
 
-        if not nama or not nis_nip or not image_b64:
-            return jsonify({"status": "error", "message": "Nama, NIS/NIP, dan foto wajib diisi."}), 400
+        if not nama or not nis_nip or not kelas or not jurusan or not image_b64:
+            return jsonify({"status": "error", "message": "Nama, NIS/NIP, kelas, jurusan, dan foto wajib diisi."}), 400
+
+        if jurusan not in JURUSAN_OPTIONS:
+            return jsonify({"status": "error", "message": "Jurusan tidak valid."}), 400
 
         if Person.query.filter_by(nis_nip=nis_nip).first():
             return jsonify({"status": "error", "message": "NIS/NIP sudah terdaftar."}), 400
@@ -218,7 +231,7 @@ def register_routes(app):
         if error:
             return jsonify({"status": "error", "message": error}), 400
 
-        person = Person(nama=nama, nis_nip=nis_nip)
+        person = Person(nama=nama, nis_nip=nis_nip, kelas=kelas, jurusan=jurusan)
         person.set_encoding_list(encoding)
         db.session.add(person)
         db.session.commit()

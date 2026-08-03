@@ -27,3 +27,13 @@ class Config:
 
     # Jam batas absen "Masuk" vs otomatis dianggap "Pulang" (opsional, bisa disesuaikan)
     JAM_BATAS_MASUK = os.environ.get("JAM_BATAS_MASUK", "12:00")
+
+
+# Daftar jurusan yang tersedia, lengkap dengan warna badge masing-masing (dipakai di UI)
+JURUSAN_OPTIONS = {
+    "RPL": {"label": "Rekayasa Perangkat Lunak", "color": "#4F46E5"},
+    "TKJ": {"label": "Teknik Komputer & Jaringan", "color": "#0EA5A4"},
+    "DKV": {"label": "Desain Komunikasi Visual", "color": "#DB2777"},
+    "TOI": {"label": "Teknik Otomasi Industri", "color": "#EA580C"},
+    "LPB": {"label": "Layanan Perbankan", "color": "#16A34A"},
+}

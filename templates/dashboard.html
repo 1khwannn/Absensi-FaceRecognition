@@ -9,8 +9,11 @@
 <body>
     <div class="card card-wide">
         <div class="navbar">
-            <h1 style="margin:0;">📊 Dashboard Absensi</h1>
             <div>
+                <div class="eyebrow"><span class="dot"></span>Dashboard</div>
+                <h1 style="margin-bottom:0;">Rekap Absensi</h1>
+            </div>
+            <div class="navbar-links">
                 <a href="{{ url_for('daftar_wajah') }}">Kelola Data Wajah</a>
                 <a href="{{ url_for('absen') }}">Halaman Absen</a>
                 <a href="{{ url_for('logout') }}">Logout</a>
@@ -24,11 +27,11 @@
             </div>
             <div class="stat">
                 <div class="num">{{ logs|length }}</div>
-                <div class="label">Absen Hari Ini ({{ today }})</div>
+                <div class="label">Absen Hari Ini &middot; {{ today }}</div>
             </div>
         </div>
 
-        <h3 style="margin-bottom:8px;">Download Laporan per Periode</h3>
+        <div class="section-title">Download Laporan per Periode</div>
         <form class="filter-row" action="{{ url_for('download_report') }}" method="GET">
             <div>
                 <label>Dari Tanggal</label>
@@ -39,26 +42,32 @@
                 <input type="date" name="end" required>
             </div>
             <div style="flex:0;">
-                <button type="submit" class="btn">⬇ Download Excel</button>
+                <button type="submit" class="btn">Download Excel</button>
             </div>
         </form>
 
-        <h3 style="margin-bottom:8px;">Absensi Hari Ini</h3>
+        <div class="section-title">Absensi Hari Ini</div>
         <table>
             <thead>
-                <tr><th>Nama</th><th>NIS/NIP</th><th>Jam</th><th>Tipe</th><th>Sinkron ke Sheet</th></tr>
+                <tr><th>Nama</th><th>NIS/NIP</th><th>Kelas</th><th>Jurusan</th><th>Jam</th><th>Tipe</th><th>Sheet</th></tr>
             </thead>
             <tbody>
                 {% for log in logs %}
                 <tr>
                     <td>{{ log.nama }}</td>
-                    <td>{{ log.nis_nip }}</td>
-                    <td>{{ log.jam.strftime('%H:%M:%S') }}</td>
+                    <td class="mono">{{ log.nis_nip }}</td>
+                    <td>{{ log.kelas }}</td>
+                    <td>
+                        <span class="badge-jurusan" style="background:{{ jurusan_options.get(log.jurusan, {}).get('color', '#4F46E5') }}">
+                            {{ log.jurusan }}
+                        </span>
+                    </td>
+                    <td class="mono">{{ log.jam.strftime('%H:%M:%S') }}</td>
                     <td>{{ log.tipe }}</td>
-                    <td>{{ '✅' if log.synced_to_sheet else '⚠️ belum' }}</td>
+                    <td>{{ '✅' if log.synced_to_sheet else '⚠️' }}</td>
                 </tr>
                 {% else %}
-                <tr><td colspan="5" style="text-align:center; color:#999;">Belum ada absensi hari ini.</td></tr>
+                <tr><td colspan="7" class="text-center" style="color:var(--ink-muted);">Belum ada absensi hari ini.</td></tr>
                 {% endfor %}
             </tbody>
         </table>
